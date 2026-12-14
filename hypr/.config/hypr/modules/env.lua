@@ -17,4 +17,5 @@ if surface then
 else
 	hl.env("LIBVA_DRIVER_NAME", "nvidia")
 	hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+	hl.env("__NV_DISABLE_EXPLICIT_SYNC", "1")
 end
