@@ -104,7 +104,6 @@ bash -c '
 yay -S --noconfirm \
     bruno-bin \
     localsend-bin \
-    opencode-bin
 
 # Other
 mkdir -p "$HOME/projects/"
