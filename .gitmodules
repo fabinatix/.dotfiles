@@ -1,4 +1,4 @@
 [submodule "private"]
 	path = private
-	url = git@github.com:fabinatix/dotfiles-personal.git
+	url = git@github.com:fabinatix/.dotfiles-personal.git
     branch = main
