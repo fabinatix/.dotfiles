@@ -79,8 +79,10 @@ stow bashrc git fonts onedrive
 fc-cache -fv
 source "$HOME/.bashrc"
 
-# Enable hyprpokitagent
-systemctl --user enable hyprpolkitagent.service
+# Enable several services
+systemctl --user enable --now hyprpolkitagent.service
+systemctl --user enable --now syncthing.service
+sudo systemctl enable --now tailscaled.service
 
 # Install tmux plugin manager
 git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
