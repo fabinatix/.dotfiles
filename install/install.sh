@@ -2,7 +2,6 @@
 # Generic Arch Linux bootstrap shared by every machine.
 # Optional setup:
 #   arch-container-setup.sh
-#   arch-onedrive-setup.sh
 #   arch-nordvpn-setup.sh
 # Hardware- and host-specific steps:
 #   arch-secure-boot-setup.sh
@@ -75,7 +74,7 @@ fi
 git clone -b main git@github.com:fabinatix/.dotfiles-personal.git "$HOME/.dotfiles-personal/"
 cd "$HOME/.dotfiles-personal/"
 rm -f "$HOME/.bashrc" "$HOME/.bash_profile"
-stow bashrc git fonts onedrive
+stow bashrc git fonts
 fc-cache -fv
 source "$HOME/.bashrc"
 
@@ -115,12 +114,11 @@ mkdir -p "$HOME/vaults"
 echo
 install_optional_services=n
 if [[ -t 0 ]]; then
-  read -r -p "Install optional components (container engines, OneDrive, NordVPN)? [y/N] " \
+  read -r -p "Install optional components (container engines, NordVPN)? [y/N] " \
     install_optional_services
 fi
 if [[ "${install_optional_services}" =~ ^[Yy]$ ]]; then
   "$HOME/.dotfiles/install/arch-container-setup.sh"
-  "$HOME/.dotfiles/install/arch-onedrive-setup.sh"
   "$HOME/.dotfiles/install/arch-nordvpn-setup.sh"
 fi
 
@@ -132,8 +130,6 @@ echo
 echo "Optional setup (if skipped above):"
 echo
 echo "  ~/.dotfiles/install/arch-container-setup.sh"
-echo
-echo "  ~/.dotfiles/install/arch-onedrive-setup.sh"
 echo "  ~/.dotfiles/install/arch-nordvpn-setup.sh"
 echo
 echo "Machine-specific setup (only if needed):"
