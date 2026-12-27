@@ -110,6 +110,7 @@ yay -S --noconfirm \
 # Other
 mkdir -p "$HOME/projects/"
 mkdir -p "$HOME/downloads"
+mkdir -p "$HOME/vaults"
 
 echo
 install_optional_services=n
