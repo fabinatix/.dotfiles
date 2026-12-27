@@ -1,0 +1,3 @@
+# XDG user directories
+XDG_DOWNLOAD_DIR="$HOME/downloads"
+XDG_PROJECTS_DIR="$HOME/projects"

@@ -51,7 +51,7 @@ rm -rf "$HOME/.dotfiles"
 git clone -b main git@github.com:fabinatix/.dotfiles.git "$HOME/.dotfiles/"
 cd "$HOME/.dotfiles/"
 git submodule update --init private
-stow btop fastfetch hypr kitty nmtui nvim screenshot starship tmux waybar wofi
+stow btop fastfetch hypr kitty nmtui nvim screenshot starship tmux waybar wofi xdg
 
 # Chromium defaults before the first launch. Chromium rewrites Preferences
 # afterwards, so this is a one-shot copy rather than a stow package.
@@ -107,6 +107,7 @@ yay -S --noconfirm \
 
 # Other
 mkdir -p "$HOME/projects/"
+mkdir -p "$HOME/downloads"
 
 echo
 install_optional_services=n
