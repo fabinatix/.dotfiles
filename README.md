@@ -11,10 +11,10 @@ This repo is optimized for use with [GNU stow](https://www.gnu.org/software/stow
 cd .dotfiles
 
 # Stow a single config
-stow hyprland
+stow hypr
 
 # Stow multiple configs
-stow hyprland kitty starship
+stow hypr kitty starship
 ```
 
 ## Personal Settings
