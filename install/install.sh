@@ -121,6 +121,12 @@ stow bashrc git fonts
 fc-cache -fv
 source "$HOME/.bashrc"
 
+# Install and use latest node LTS release as well as latest npm
+eval "$(fnm env --use-on-cd --shell bash)"
+fnm install --lts --use
+fnm default "$(fnm current)"
+npm install --global npm@latest
+
 # Enable several services
 systemctl --user enable --now hyprpolkitagent.service
 systemctl --user enable --now syncthing.service
