@@ -9,6 +9,29 @@
 #   arch-printer-setup.sh
 set -euo pipefail
 
+dotfiles_ssh_dir="$HOME/.dotfiles/ssh"
+required_ssh_files=(
+  "$dotfiles_ssh_dir/config"
+  "$dotfiles_ssh_dir/known_hosts"
+  "$dotfiles_ssh_dir/id_ed25519.age"
+  "$dotfiles_ssh_dir/id_ed25519.pub"
+  "$dotfiles_ssh_dir/id_ed25519_github_auth.age"
+  "$dotfiles_ssh_dir/id_ed25519_github_auth.pub"
+  "$dotfiles_ssh_dir/id_ed25519_signing.age"
+  "$dotfiles_ssh_dir/id_ed25519_signing.pub"
+)
+for key_file in "${required_ssh_files[@]}"; do
+  if [[ ! -f "$key_file" ]]; then
+    echo "Missing $key_file." >&2
+    echo "Ensure the SSH key files are present in ~/.dotfiles/ssh before running this installer." >&2
+    exit 1
+  fi
+done
+
+regular_ssh_key="$HOME/.ssh/id_ed25519"
+github_auth_key="$HOME/.ssh/id_ed25519_github_auth"
+github_signing_key="$HOME/.ssh/id_ed25519_signing"
+
 sudo -v
 sudo pacman -Syu --noconfirm
 sudo pacman -S --needed --noconfirm - < "$(dirname "${BASH_SOURCE[0]}")/pkglist"
@@ -26,24 +49,44 @@ fi
 mkdir -p "$HOME/.ssh"
 chmod 700 "$HOME/.ssh"
 cd "$HOME/.ssh"
-cp -a "$HOME/.dotfiles/ssh/." "$HOME/.ssh"
-echo "Decrypting private SSH key..."
-for attempt in 1 2 3; do
-  if age -d id_ed25519.age > id_ed25519; then
-    break
-  fi
-  rm -f id_ed25519
-  if [[ $attempt -eq 3 ]]; then
-    echo "Failed to decrypt SSH key after 3 attempts." >&2
-    exit 1
-  fi
-  echo "Wrong passphrase (attempt $attempt/3). Try again..."
-done
+cp -a "$dotfiles_ssh_dir/." "$HOME/.ssh"
+chmod 600 "$HOME/.ssh/config"
 chmod 600 "$HOME/.ssh/known_hosts"
-chmod 600 "$HOME/.ssh/id_ed25519"
-rm id_ed25519.age
+
+decrypt_ssh_key() {
+  local encrypted_key="$1"
+  local private_key="$2"
+  local key_label="$3"
+  local temporary_key
+
+  temporary_key="$(mktemp "$HOME/.ssh/.ssh-key.XXXXXX")"
+
+  echo "Decrypting $key_label SSH key..."
+  for attempt in 1 2 3; do
+    if age -d "$encrypted_key" > "$temporary_key"; then
+      mv "$temporary_key" "$private_key"
+      chmod 600 "$private_key"
+      rm "$encrypted_key"
+      return 0
+    fi
+    if [[ "$attempt" -eq 3 ]]; then
+      rm -f "$temporary_key"
+      echo "Failed to decrypt $key_label SSH key after 3 attempts." >&2
+      return 1
+    fi
+    echo "Wrong passphrase (attempt $attempt/3). Try again..."
+  done
+}
+
+decrypt_ssh_key "$HOME/.ssh/id_ed25519.age" "$regular_ssh_key" "regular"
+decrypt_ssh_key "$HOME/.ssh/id_ed25519_github_auth.age" "$github_auth_key" "GitHub authentication"
+decrypt_ssh_key "$HOME/.ssh/id_ed25519_signing.age" "$github_signing_key" "GitHub signing"
+
+# Start the ssh agent and test ssh authentication
+systemctl --user enable --now ssh-agent.socket
+export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR}/ssh-agent.socket"
 echo "Testing GitHub SSH authentication..."
-ssh -i ~/.ssh/id_ed25519 -T git@github.com || true
+ssh -i "$github_auth_key" -o IdentitiesOnly=yes -T git@github.com || true
 rm -rf "$HOME/.dotfiles"
 
 # Clone and stow dotfiles
