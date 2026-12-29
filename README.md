@@ -57,22 +57,3 @@ docker build --no-cache -t arch:dev install
 docker run -it --rm arch:dev
 ./.dotfiles/install/install.sh
 ```
-
-## VS Code Extensions
-
-To install all my frequently used VS Code extensions at once, run the following
-command:
-
-```bash
-cd .dotfiles
-while read ext; do
-  code --install-extension "$ext" --force
-done < vscode.extensions
-```
-
-To export the current extensions list, run the following command:
-
-```bash
-cd .dotfiles
-code --list-extensions > vscode.extensions
-```
